@@ -2,3 +2,12 @@ __pycache__/
 outbox.json
 .tmp-*.json
 node_modules/
+# Segreti e file locali: non devono mai finire nel repository (pubblico)
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+worker/.dev.vars*
+.wrangler/
+*.pem
+*.key

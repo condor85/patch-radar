@@ -8,10 +8,9 @@ on:
     branches: [main]
     paths-ignore: ["data/**", "README.md"]
 
+# Di base il token può solo leggere; i permessi di scrittura sono dati al solo job che li usa.
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: patch-radar
@@ -29,6 +28,10 @@ jobs:
     if: ${{ !cancelled() && (needs.test.result == 'success' || needs.test.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30   # un'esecuzione bloccata (es. Gemini che non risponde) non deve accodare tutte le successive
+    permissions:
+      contents: write   # salva news.json e gli altri dati nel repository
+      pages: write      # pubblica il sito
+      id-token: write   # richiesto da deploy-pages
     environment:
       name: github-pages
       url: ${{ steps.deployment_retry.outputs.page_url || steps.deployment.outputs.page_url }}

@@ -62,5 +62,20 @@ class WorkflowSecurity(unittest.TestCase):
         self.assertIn("github-actions", text)
 
 
+    def test_default_token_is_read_only(self):
+        """I permessi di scrittura vanno dati al singolo job che li usa, mai a tutto il workflow: un passo compromesso avrebbe meno poteri."""
+        for path in WORKFLOWS:
+            text = read(path)
+            m = re.search(r"^permissions:[ \t]*(.*)\n((?:[ \t]+.*\n|[ \t]*\n|#.*\n)*)", text, re.M)
+            self.assertIsNotNone(m, f"{os.path.basename(path)}: manca il blocco permissions: di primo livello")
+            self.assertNotIn("write", m.group(1) + m.group(2), f"{os.path.basename(path)}: permessi di scrittura a livello di workflow")
+
+    def test_no_secret_files_are_ignored_by_mistake(self):
+        """Il .gitignore deve coprire i file dove si tengono i segreti in locale (wrangler dev, .env, chiavi)."""
+        ignore = read(os.path.join(ROOT, ".gitignore"))
+        for pattern in (".dev.vars", ".env", "*.pem", "*.key"):
+            self.assertIn(pattern, ignore, f".gitignore non copre {pattern}")
+
+
 if __name__ == "__main__":
     unittest.main()
